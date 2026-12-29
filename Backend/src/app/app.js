@@ -1,8 +1,8 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 
-import authRoutes from "../src/routes/auth.route.js";
-// import productRoutes from "../src/routes/product.route.js";
+import authRoutes from "../routes/auth.route.js";
+import productRoutes from "../routes/product.routes.js";
 // import cartRoutes from "../src/routes/cart.route.js";
 // import couponRoutes from "../src/routes/coupon.route.js";
 // import paymentRoutes from "../src/routes/payment.route.js";
@@ -20,7 +20,7 @@ app.get("/", (req, res) => {
 
 // Routes Middleware
 app.use("/api/v1/auth", authRoutes);
-// app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/products", productRoutes);
 // app.use("/api/v1/cart", cartRoutes);
 // app.use("/api/v1/coupons", couponRoutes);
 // app.use("/api/v1/payments", paymentRoutes);
