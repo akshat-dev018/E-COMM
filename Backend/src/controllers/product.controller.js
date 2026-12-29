@@ -14,7 +14,30 @@ export const getAllProducts = async(req,res)=>{
 };
 
 
-export const getFeaturedProducts = async(req,res)=>{};
+export const getFeaturedProducts = async(req,res)=>{
+    try {
+        
+        let featuredProduct = await redis.get("featured_products");
+
+        if(featuredProduct){
+            return res.status(200).json(JSON.parse(featuredProduct));
+        }
+
+        featuredProduct = await productModel.find({isFeatured:true}).lean();
+
+        if(!featuredProduct){
+            return res.status(404).json({message:"No featured Product found"});
+        }
+
+        await redis.set("featured_products", JSON.stringify(featuredProduct));
+
+        res.status(200).json({featuredProduct})
+
+    } catch (error) {
+        console.log("Error in featured Product controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
 
 
 export const getProductsByCategories = async(req,res)=>{};
