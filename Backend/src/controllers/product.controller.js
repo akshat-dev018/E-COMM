@@ -46,7 +46,49 @@ export const getProductsByCategories = async(req,res)=>{};
 export const getRecommendedProducts = async(req,res)=>{};
 
 
-export const createProducts = async(req,res)=>{};
+export const createProducts = async(req,res)=>{
+    try {
+        
+        const {name , description, price, image, category} = req.body;
+
+        if(!name || !description || !price || !category){
+            return res.status(400).json({
+                message:"All fields are required",
+            })
+        }
+
+        const productExist = await productModel.findOne({name});
+
+        if (productExist) {
+            return res.status(409).json({
+                message: "Product already exists"
+            });
+        }
+
+
+        let cloudinaryResponse = null;
+
+        if(image){
+        cloudinaryResponse = await cloudinary.uploader.upload(image,{
+            folder:"products"
+        })};
+
+        const product = await productModel.create({
+            name,
+            description,
+            price,
+            image:cloudinaryResponse?.secure_url || "",
+            imagePublicId: cloudinaryResponse?.public_id || "",
+            category
+        })
+
+        res.status(201).json(product);
+
+    } catch (error) {
+        console.log("Error in create Product controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
 
 
 export const toggleFeaturedProduct = async(req,res)=>{};
