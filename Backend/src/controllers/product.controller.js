@@ -40,7 +40,20 @@ export const getFeaturedProducts = async(req,res)=>{
 };
 
 
-export const getProductsByCategories = async(req,res)=>{};
+export const getProductsByCategories = async(req,res)=>{
+    try {
+        
+        const {category} = req.params;
+
+        const products = await productModel.find({category});
+
+        res.status(200).json({products});
+
+    } catch (error) {
+        console.log("Error in getProductsByCategories controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
 
 
 export const getRecommendedProducts = async(req,res)=>{

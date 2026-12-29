@@ -11,7 +11,7 @@ router.get("/",protectRoute, adminRoute, getAllProducts);
 
 router.get("/featured", getFeaturedProducts);
 
-router.get("/categories", getProductsByCategories);
+router.get("/category/:category", getProductsByCategories);
 
 router.get("/recommendation", getRecommendedProducts);
 
