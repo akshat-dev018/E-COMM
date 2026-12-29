@@ -94,4 +94,33 @@ export const createProducts = async(req,res)=>{
 export const toggleFeaturedProduct = async(req,res)=>{};
 
 
-export const deleteProduct = async(req,res)=>{};
+export const deleteProduct = async(req,res)=>{
+    try {
+        
+        const {id} = req.params;
+
+        const product = await productModel.findById(id);
+
+        if(!product){
+            return res.status(400).json({
+                message:"Product not found"
+            })
+        }
+
+         // Delete image from Cloudinary
+        if(product.imagePublicId){
+            await cloudinary.uploader.destroy(product.imagePublicId)
+        }
+
+        // Delete product from MongoDB
+        await productModel.findByIdAndDelete(id);
+
+        return res.status(200).json({
+            message: "Product deleted successfully"
+        });
+
+    } catch (error) {
+        console.log("Error in create Product controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
