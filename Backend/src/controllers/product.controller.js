@@ -43,7 +43,74 @@ export const getFeaturedProducts = async(req,res)=>{
 export const getProductsByCategories = async(req,res)=>{};
 
 
-export const getRecommendedProducts = async(req,res)=>{};
+export const getRecommendedProducts = async(req,res)=>{
+    try {
+
+       const {productId, category} = req.query;
+
+       let selectedCategory = category;
+       let excludeProductId = null;
+
+       if(productId){
+        const currentProduct = await productModel.findById(productId);
+
+        if(!currentProduct){
+            return res.status(400).json({
+                message:"Product not found"
+            })
+        }
+
+        selectedCategory = currentProduct.category;
+        excludeProductId = currentProduct._id
+
+       }
+
+       const pipeline = [];
+
+       if(selectedCategory){
+        const matchCondition = {category:selectedCategory}
+
+        if(excludeProductId){
+            matchCondition._id = {
+                $ne:excludeProductId
+            }
+        }
+
+       pipeline.push({
+            $match:matchCondition
+        })
+
+       };
+
+       pipeline.push({
+        $sample:{
+            size:4
+        }
+       },{
+        $project:{
+             _id: 1,
+             name: 1,
+             image: 1,
+             price: 1,
+             description: 1,
+             category: 1
+        }
+       }
+    );
+
+     const products = await productModel.aggregate(pipeline);
+
+        return res.status(200).json({
+            category: selectedCategory || "All Categories",
+            count: products.length,
+            products
+        });
+
+    } catch (error) {
+        console.log("Error in getRecommendedProducts controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
 
 
 export const createProducts = async(req,res)=>{
