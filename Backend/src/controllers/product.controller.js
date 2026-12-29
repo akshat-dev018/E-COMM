@@ -171,7 +171,26 @@ export const createProducts = async(req,res)=>{
 };
 
 
-export const toggleFeaturedProduct = async(req,res)=>{};
+export const toggleFeaturedProduct = async(req,res)=>{
+    try {
+        
+        const product = await productModel.findById(req.params.id);
+
+        if(product){
+            product.isFeatured = !product.isFeatured;
+
+            const updatedProduct = await product.save();
+
+            await updatedFeaturedProductCache();
+
+            res.json(updatedProduct)
+        }
+
+    } catch (error) {
+        console.log("Error in toggleFeaturedProduct controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+};
 
 
 export const deleteProduct = async(req,res)=>{
@@ -204,3 +223,16 @@ export const deleteProduct = async(req,res)=>{
         res.status(500).json({message:error.message})
     }
 };
+
+
+const updatedFeaturedProductCache = async(req,res)=>{
+    try {
+        
+        const featureProducts = await productModel.find({isFeatured:true}).lean();
+
+        await redis.set("featured_products", JSON.stringify(featureProducts))
+
+    } catch (error) {
+        console.log("Error in updatedFeaturedProductCache function", error.message);
+    }
+}
