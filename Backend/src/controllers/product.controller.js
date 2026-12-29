@@ -192,6 +192,54 @@ export const toggleFeaturedProduct = async(req,res)=>{
     }
 };
 
+export const updateProduct = async(req,res)=>{
+    try {
+        
+        const {id} = req.params;
+        const { name, description, price, category, image } = req.body;
+
+        const product = await productModel.findById(id);
+
+        if(!product){
+            return res.status(404).json({
+                message:"Product not found"
+            })
+        }
+
+        if(image){
+            const cloudinaryResponse = await cloudinary.uploader.upload(image,{
+                folder:"products"
+            })
+
+            const oldImagePublicId = product.imagePublicId
+
+            product.image = cloudinaryResponse.secure_url;
+            product.imagePublicId = cloudinaryResponse.public_id;
+
+            if(oldImagePublicId){
+                try {
+                    await cloudinary.uploader.destroy(oldImagePublicId)
+                } catch (error) {
+                   console.error("Old image deletion failed:", error.message); 
+                }
+            }
+
+        }
+
+        product.name = name ?? product.name;
+        product.description = description ?? product.description;
+        product.price = price ?? product.price;
+        product.category = category ?? product.category;
+
+        await product.save();
+
+        return res.status(200).json(product);
+
+    } catch (error) {
+        console.log("Error in updateProduct  controller", error.message);
+        res.status(500).json({message:error.message})
+    }
+}
 
 export const deleteProduct = async(req,res)=>{
     try {

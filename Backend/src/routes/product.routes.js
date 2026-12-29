@@ -3,7 +3,7 @@ import {adminRoute, protectRoute}  from "../middleware/auth.middleware.js";
 import { createProducts, deleteProduct,
      getAllProducts, getFeaturedProducts, 
      getProductsByCategories, getRecommendedProducts,
-     toggleFeaturedProduct } from "../controllers/product.controller.js";
+     toggleFeaturedProduct, updateProduct } from "../controllers/product.controller.js";
 
 const router = express.Router();
 
@@ -20,5 +20,7 @@ router.post("/", protectRoute, adminRoute, createProducts);
 router.patch("/:id", protectRoute, adminRoute, toggleFeaturedProduct);
 
 router.delete("/:id", protectRoute, adminRoute, deleteProduct);
+
+router.patch("/:id",protectRoute,adminRoute,updateProduct)
 
 export default router
