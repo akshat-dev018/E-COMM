@@ -4,17 +4,17 @@ import productModel from "../models/product.model";
 export const getCartRoute = async(req,res)=>{
     try {
         
-        const products = await productModel.find({_id:{$in:req.user.cartItems}});
+        const products = await productModel.find({_id: { $in: cartItems.map(item => item.id) }});
 
-        const cartItems = products.map((product)=>{
-            const item = req.user.cartItems.find((cartItem)=>cartItem.id === product.id);
+        const formattedCartItems  = products.map((product)=>{
+            const item = cartItems.find((cartItem)=>cartItem.id.toString() === product.id.toString());
             return{
                 ...product.toJSON(),
                 quantity:item.quantity
             }
         })
 
-        res.json({cartItems});
+        res.json({formattedCartItems});
 
     } catch (error) {
         console.log("Error in getCartRoute controller", error.message);
@@ -30,12 +30,15 @@ export const addToCart = async(req,res)=>{
         
         const user = req.user;
 
-        const existingItem = user.cartItems.find((item)=>item.id === productId)
+        const existingItem = user.cartItems.find((item)=>item.id.toString() === productId)
 
         if(existingItem){
             existingItem.quantity += 1;
         }else{
-            user.cartItem.push(productId)
+            user.cartItems.push({
+                id:productId,
+                quantity:1
+            })
         }
 
         await user.save();
@@ -59,7 +62,7 @@ export const removeAllFromCart = async(req,res)=>{
         if(!productId){
             user.cartItems = [];
         }else{
-            user.cartItems = user.cartItems.filter((item)=>item.id !== productId)
+            user.cartItems = user.cartItems.filter((item)=>item.id.toString() !== productId)
         }
 
         await user.save();
@@ -82,22 +85,23 @@ export const updateQuantity = async(req,res)=>{
 
         const user = req.user;
 
-        const existingItem = user.cartItems.find((item)=>item.id === productId);
+        const existingItem = user.cartItems.find((item)=>item.id.toString() === productId);
 
-        if(existingItem){
-            if(quantity === 0){
-                user.cartItems = user.cartItem.find((item)=>item.id !== productId);
-                await user.save();
-                return res.json(user.cartItems);
-            }
-
-            existingItem.quantity = quantity;
-            await user.save();
-            res.json(user.cartItems);
-        }else{
-            res.status(404).json({message:"Itemnot found in cart"});
+        if (!existingItem) {
+            return res.status(404).json({
+                message: "Item not found in cart"
+            });
         }
 
+        if (quantity === 0) {
+            user.cartItems = user.cartItems.filter(item => item.id.toString() !== productId);
+        } else {
+            existingItem.quantity = quantity;
+        }
+
+        await user.save();
+
+        res.status(200).json(user.cartItems);
     } catch (error) {
         console.log("Error in getCartRoute controller", error.message);
         res.status(500).json({message:error.message})
