@@ -26,6 +26,22 @@ export const getCartRoute = async(req,res)=>{
 export const addToCart = async(req,res)=>{
     try {
         
+        const {productId} = req.body;
+        
+        const user = req.user;
+
+        const existingItem = user.cartItems.find((item)=>item.id === productId)
+
+        if(existingItem){
+            existingItem.quantity += 1;
+        }else{
+            user.cartItem.push(productId)
+        }
+
+        await user.save();
+
+        return res.json(user.cartItems)
+
     } catch (error) {
         console.log("Error in getCartRoute controller", error.message);
         res.status(500).json({message:error.message})
